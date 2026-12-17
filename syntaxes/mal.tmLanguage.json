@@ -171,23 +171,14 @@
       "patterns": [
         {
           "name": "meta.step.mal",
-          "begin": "^(\\s*)([&|#E]|!E)\\s+([A-Za-z_][A-Za-z0-9_]*)(\\s+@[A-Za-z_][A-Za-z0-9_]*)*(\\s*\\{[C,I,A]+\\})?(\\s*\\[[^\\]]+\\])?",
-          "end": "^(?=\\s*(?:[&|#E]|!E)|\\s*#|\\s*\\}|\\s*$)",
+          "begin": "^(\\s*)([&|#]|!?E)\\s+([A-Za-z_][A-Za-z0-9_]*)(?=\\s|$)",
+          "end": "^(?=\\s*(?:(?:[&|#]|!?E)\\s+[A-Za-z_][A-Za-z0-9_]*|#|\\}|$))",
           "beginCaptures": {
             "2": {
-              "name": "punctuation.definition.step-type.mal"
+              "name": "keyword.control.step-type.mal"
             },
             "3": {
               "name": "entity.name.function.step.mal"
-            },
-            "4": {
-              "name": "entity.name.tag.annotation.mal"
-            },
-            "5": {
-              "name": "constant.language.impact.mal"
-            },
-            "6": {
-              "name": "constant.numeric.multiplicity.mal"
             }
           },
           "patterns": [
@@ -195,7 +186,26 @@
               "include": "#meta-declarations"
             },
             {
-              "include": "#comments"
+              "match": "(@)([A-Za-z_][A-Za-z0-9_]*)",
+              "captures": {
+                "1": {
+                  "name": "punctuation.definition.annotation.mal"
+                },
+                "2": {
+                  "name": "storage.modifier.annotation.mal"
+                }
+              }
+            },
+            {
+              "name": "constant.language.impact.mal",
+              "match": "\\{[CIA,\\s]+\\}"
+            },
+            {
+              "name": "constant.numeric.multiplicity.mal",
+              "match": "(?<=\\s)\\[[^\\]]*\\((?:[^\\]]*)\\)\\]|(?<=\\s)\\[[^\\]]*\\]"
+            },
+            {
+              "include": "#expression"
             }
           ]
         }
@@ -205,13 +215,23 @@
       "patterns": [
         {
           "name": "meta.variable.mal",
-          "match": "^(\\s*)(let)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)$",
+          "match": "^(\\s*)(let)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(=)\\s*(.*)$",
           "captures": {
             "2": {
               "name": "keyword.other.let.mal"
             },
             "3": {
               "name": "variable.other.mal"
+            },
+            "4": {
+              "name": "keyword.operator.assign.mal"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "include": "#expression"
+                }
+              ]
             }
           }
         }
@@ -221,14 +241,14 @@
       "patterns": [
         {
           "name": "meta.declaration.mal",
-          "begin": "^(\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s+(info)\\s*:\\s*",
-          "end": "^(?=\\s*[A-Za-z_][A-Za-z0-9_]*\\s+info|\\s*(?:[&|#E]|!E)|\\s*#|\\s*\\{|\\s*\\}|\\s*let\\b|\\s*$)",
+          "begin": "^(\\s*)([A-Za-z_][A-Za-z0-9_]*\\s+info)\\s*(:)\\s*",
+          "end": "^(?=\\s*[A-Za-z_][A-Za-z0-9_]*\\s+info\\b|\\s*(?:(?:[&|#]|!?E)\\s+[A-Za-z_][A-Za-z0-9_]*|->|\\+>|<-)|\\s*#|\\s*\\{|\\s*\\}|\\s*let\\b|\\s*[A-Za-z_][A-Za-z0-9_]*\\s+\\[|\\s*//|\\s*/\\*|\\s*$)",
           "beginCaptures": {
             "2": {
-              "name": "entity.name.type.meta-name.mal"
+              "name": "keyword.other.info.mal"
             },
             "3": {
-              "name": "keyword.other.info.mal"
+              "name": "keyword.operator.colon.mal"
             }
           },
           "patterns": [
@@ -273,7 +293,7 @@
       "patterns": [
         {
           "name": "meta.association-definition.mal",
-          "match": "^(\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s+(\\[[A-Za-z_][A-Za-z0-9_]*\\])\\s+((?:(?:\\d+(?:\\.\\d+)?)|\\*)(?:\\.\\.(?:(?:\\d+(?:\\.\\d+)?)|\\*))?)\\s*<--\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*-->\\s+((?:(?:\\d+(?:\\.\\d+)?)|\\*)(?:\\.\\.(?:(?:\\d+(?:\\.\\d+)?)|\\*))?)\\s*(\\[[A-Za-z_][A-Za-z0-9_]*\\])\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "^(\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s+(\\[[A-Za-z_][A-Za-z0-9_]*\\])\\s+((?:(?:\\d+(?:\\.\\d+)?)|\\*)(?:\\.\\.(?:(?:\\d+(?:\\.\\d+)?)|\\*))?)\\s*(<--)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(-->)\\s+((?:(?:\\d+(?:\\.\\d+)?)|\\*)(?:\\.\\.(?:(?:\\d+(?:\\.\\d+)?)|\\*))?)\\s*(\\[[A-Za-z_][A-Za-z0-9_]*\\])\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+([A-Za-z_][A-Za-z0-9_]*\\s+info)\\s*(:)\\s*(\\\"[^\\\"]*\\\"))?",
           "captures": {
             "2": {
               "name": "entity.name.type.source-asset.mal"
@@ -285,16 +305,35 @@
               "name": "constant.numeric.multiplicity.mal"
             },
             "5": {
-              "name": "entity.name.type.association-name.mal"
+              "name": "keyword.control.arrow.mal"
             },
             "6": {
-              "name": "constant.numeric.multiplicity.mal"
+              "name": "entity.name.type.association-name.mal"
             },
             "7": {
-              "name": "entity.name.type.target-field.mal"
+              "name": "keyword.control.arrow.mal"
             },
             "8": {
+              "name": "constant.numeric.multiplicity.mal"
+            },
+            "9": {
+              "name": "entity.name.type.target-field.mal"
+            },
+            "10": {
               "name": "entity.name.type.target-asset.mal"
+            },
+            "11": {
+              "name": "keyword.other.info.mal"
+            },
+            "12": {
+              "name": "keyword.operator.colon.mal"
+            },
+            "13": {
+              "patterns": [
+                {
+                  "include": "#strings"
+                }
+              ]
             }
           }
         }
@@ -467,6 +506,70 @@
         {
           "name": "constant.numeric.integer.mal",
           "match": "\\b\\d+\\b"
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "name": "keyword.control.arrow.mal",
+          "match": "->|\\+>|<-"
+        },
+        {
+          "name": "keyword.control.accessor.mal",
+          "match": "\\."
+        },
+        {
+          "name": "keyword.operator.union.mal",
+          "match": "\\\\/"
+        },
+        {
+          "name": "keyword.operator.intersection.mal",
+          "match": "/\\\\"
+        },
+        {
+          "name": "punctuation.separator.comma.mal",
+          "match": ","
+        },
+        {
+          "match": "(\\[)([A-Za-z_][A-Za-z0-9_]*)(\\])",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.subasset.begin.mal"
+            },
+            "2": {
+              "name": "entity.name.type.subasset.mal"
+            },
+            "3": {
+              "name": "punctuation.definition.subasset.end.mal"
+            }
+          }
+        },
+        {
+          "match": "([A-Za-z_][A-Za-z0-9_]*)(\\(\\))",
+          "captures": {
+            "1": {
+              "name": "variable.other.mal"
+            },
+            "2": {
+              "name": "punctuation.definition.variable-call.mal"
+            }
+          }
+        },
+        {
+          "name": "punctuation.section.group.mal",
+          "match": "[()]"
+        },
+        {
+          "name": "keyword.operator.repeat.mal",
+          "match": "\\*"
+        },
+        {
+          "name": "variable.other.field.mal",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
         }
       ]
     }
