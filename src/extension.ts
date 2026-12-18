@@ -1,6 +1,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import {
+    DocumentFormattingRequest,
     LanguageClient,
     LanguageClientOptions,
     ServerOptions
@@ -18,12 +19,21 @@ export function activate(context: vscode.ExtensionContext) {
     const clientOptions: LanguageClientOptions = {
         documentSelector: [{ scheme: "file", language: "mal" }],
         middleware: {
-            // The server reads this custom option; it is not part of the LSP spec
-            provideDocumentFormattingEdits: (document, options, token, next) => {
+            // The client drops unknown formatting options, so the request is sent by hand to pass
+            // the custom alignAssociations option (not part of the LSP spec) to the server
+            provideDocumentFormattingEdits: async (document, options, token) => {
                 const alignAssociations = vscode.workspace
                     .getConfiguration("mal", document)
                     .get<boolean>("format.alignAssociations", false);
-                return next(document, { ...options, alignAssociations }, token);
+                const result = await client.sendRequest(
+                    DocumentFormattingRequest.type,
+                    {
+                        textDocument: client.code2ProtocolConverter.asTextDocumentIdentifier(document),
+                        options: { tabSize: options.tabSize, insertSpaces: options.insertSpaces, alignAssociations }
+                    },
+                    token
+                );
+                return client.protocol2CodeConverter.asTextEdits(result, token);
             }
         }
     };
