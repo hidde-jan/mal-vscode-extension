@@ -20,6 +20,8 @@ Run **Format Document** (`Shift+Alt+F`) to format a .mal-file using the language
 "[mal]": { "editor.formatOnSave": true }
 ```
 
+Formatter options go in a `.mal-format.toml` file in your project (see the [mal-language-server](https://github.com/mal-lang/mal-ls) docs), for example `align-associations = true`.
+
 MAL files default to two-space indentation. Files with syntax errors are left untouched.
 
 ## Important mentions
