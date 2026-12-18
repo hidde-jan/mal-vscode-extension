@@ -15,16 +15,6 @@
         "configuration": "./language-configuration.json"
       }
     ],
-    "configuration": {
-      "title": "MAL",
-      "properties": {
-        "mal.format.alignAssociations": {
-          "type": "boolean",
-          "default": false,
-          "description": "Align the columns of an associations block when formatting."
-        }
-      }
-    },
     "configurationDefaults": {
       "[mal]": {
         "editor.tabSize": 2,
