@@ -12,6 +12,16 @@ Uses a language-configuration and language syntax file to get syntax highlightin
 2. Install the [mal-vscode-extension](https://marketplace.visualstudio.com/items?itemName=mal-lang.mal-vscode-extension) extension in VSCode
 3. Open a .mal-file
 
+## Formatting
+
+Run **Format Document** (`Shift+Alt+F`) to format a .mal-file using the language server's formatter. To format on save, add this to your settings:
+
+```json
+"[mal]": { "editor.formatOnSave": true }
+```
+
+MAL files default to two-space indentation. Files with syntax errors are left untouched.
+
 ## Important mentions
 
 - [mal-language-server](https://github.com/mal-lang/mal-ls) created by Tobiky and tagyieh.
