@@ -20,6 +20,8 @@ Run **Format Document** (`Shift+Alt+F`) to format a .mal-file using the language
 "[mal]": { "editor.formatOnSave": true }
 ```
 
+Set `mal.format.alignAssociations` to `true` to pad the columns of `associations` blocks so they line up (off by default).
+
 MAL files default to two-space indentation. Files with syntax errors are left untouched.
 
 ## Important mentions

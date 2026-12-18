@@ -16,7 +16,16 @@ export function activate(context: vscode.ExtensionContext) {
     };
 
     const clientOptions: LanguageClientOptions = {
-        documentSelector: [{ scheme: "file", language: "mal" }]
+        documentSelector: [{ scheme: "file", language: "mal" }],
+        middleware: {
+            // The server reads this custom option; it is not part of the LSP spec
+            provideDocumentFormattingEdits: (document, options, token, next) => {
+                const alignAssociations = vscode.workspace
+                    .getConfiguration("mal", document)
+                    .get<boolean>("format.alignAssociations", false);
+                return next(document, { ...options, alignAssociations }, token);
+            }
+        }
     };
 
     client = new LanguageClient(
